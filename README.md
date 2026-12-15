@@ -2,6 +2,10 @@
 
 **AWS Batch Hackathon • Project 3**
 
+**[Open the AWS demo](https://r22y7vy3qb.execute-api.ap-south-1.amazonaws.com/)** · Mumbai region · [Presentation guide](docs/DEMO.md)
+
+Try **Plan a two-day trip in Pune**, select **Sinhagad Fort**, then ask **Show nearby hotels and restaurants**. The web demo uses the local catalogue on AWS Lambda. WhatsApp and cloud AI require separate setup. If the temporary demo is offline, follow [Run in under a minute](#run-in-under-a-minute).
+
 ![Illustrated gateway and hills of Pune](web/images/pune.jpg)
 
 A visitor asks *“Suggest places to visit in Pune this weekend.”* Pune Trails recommends stops, shows suggested visit windows and opens directions. A follow-up such as *“Hotels and restaurants nearby”* uses the last selected landmark. The same guide powers the web app and a WhatsApp webhook.

@@ -1,5 +1,7 @@
 # WhatsApp and Make integration
 
+For the direct WhatsApp test-number integration without LeminAI, see [the student guide](NO-COST.md). The instructions below refer only to the separate Make route.
+
 ## Choose a provider
 
 The poster shows LeminAI between WhatsApp and Make. If the institute provides that account, use its inbound webhook and outbound reply action. Provider-specific field names and credentials must come from the account’s actual event payload. Alternatively use [Make's WhatsApp Business Cloud modules](https://apps.make.com/whatsapp-business-cloud) with an authorised test number.

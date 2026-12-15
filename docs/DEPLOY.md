@@ -1,5 +1,7 @@
 # Deploying the AWS version
 
+If you need to avoid paid plans, use [the Free plan check and student demo](NO-COST.md) first. The general deployment steps below do not enforce Free plan eligibility.
+
 The local server requires no AWS setup. Use this guide only when you have permission to create resources in an AWS account. API Gateway, Lambda, S3, DynamoDB, CloudWatch, Rekognition, Polly and Gemini may incur charges. Review the SAM template, set a budget alert and check service availability for your chosen region before starting.
 
 ## 1. Prepare the account

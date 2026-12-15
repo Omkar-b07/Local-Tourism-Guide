@@ -1,0 +1,80 @@
+# Student demo with no paid plan
+
+Start with the offline checks. The optional cloud and phone paths need separate accounts and must be verified before presenting. Never upgrade your plan, enable paid templates or enter payment information for this exercise. The AWS and Meta accounts and their limits belong to the person running the demo.
+
+## 1. Run locally
+
+Install Node.js 24 and run these commands from the extracted project.
+
+```sh
+npm test
+npm run whatsapp:demo
+npm run whatsapp:demo -- "Two days in Pune"
+```
+
+The last two commands use synthetic signed WhatsApp events and a mock transport. They never send a message, contact a paid service or require a token. The original `npm run demo` exercises the separate Make endpoint. The web UI runs with `npm start`.
+
+## 2. Optional AWS Free plan in Mumbai
+
+AWS credits can be consumed. A credit balance by itself cannot establish your plan type or your invoice amount. Check [Billing](https://console.aws.amazon.com/billing/home#/bills) and [Free Tier](https://aws.amazon.com/free/free-tier-faqs/). If your plan is paid, expired or unknown, keep using the local demo.
+
+In [AWS CloudShell in Mumbai](https://ap-south-1.console.aws.amazon.com/cloudshell/home?region=ap-south-1), use a fresh directory. Inspect the scripts before deploying.
+
+```sh
+git clone https://github.com/Omkar-b07/Local-Tourism-Guide.git
+cd Local-Tourism-Guide
+bash scripts/aws-demo.sh --check
+```
+
+This reads the [AWS plan state](https://docs.aws.amazon.com/cli/latest/reference/freetier/get-account-plan-state.html) and validates the packaged SAM application. It requires the AWS CLI, Node.js, Python 3 and SAM. The check stops on a paid plan, unknown status, missing balance or expiry. A current local AWS CLI can also read plan details with `npm run aws:check`. Never share credentials or the full command output publicly.
+
+For a supervised **public** demonstration using eligible credits, run `bash scripts/aws-demo.sh --deploy`. It checks the plan again and requests a stack changeset review. Confirm only if the account, region, permissions and resource list are correct. The script creates a new `pune-trails-demo` stack and leaves any existing stack untouched. SAM can create a managed packaging bucket. A check at launch cannot enforce a future spending cap. Do not switch to Paid, join an organisation or enable paid services. Monitor your remaining balance, expiry and Bills page.
+
+The initial stack has public catalogue and chat routes, a private image bucket and anonymous DynamoDB activity. Public AI, the admin login and WhatsApp callbacks are disabled without configuration. Open the **Website** stack output, ask for a day plan and confirm a valid response. **MetaTestCallback** ends in `/whatsapp`. **Webhook** ends in `/api/whatsapp` and is for [Make](WHATSAPP.md). Choose one WhatsApp route for each demo.
+
+## 3. Get a Meta test number
+
+1. Open [Meta for Developers](https://developers.facebook.com/apps/). Register as a developer if prompted. Create an app with the WhatsApp use case for messaging customers. Follow the [official quickstart](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started).
+2. Open the WhatsApp API Setup screen. Select the Meta-provided **test** phone number under **From**. Add and verify your own WhatsApp number under **To**. Do not migrate your personal WhatsApp number into a business sender account.
+3. Find the test **Phone Number ID** and generate a temporary access token. The **App Secret** is in the app's basic settings. Keep all secrets private. Use the Graph API version supported by your app.
+4. Generate your own webhook verification token locally with `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Treat the result as a secret. Never post credentials in chat, GitHub, slides or screenshots.
+5. If a test number is unavailable or a payment method is required, stop and use the offline simulator.
+
+## 4. Connect the test callback
+
+Use only your own opted-in test number. The direct callback accepts text and location and answers with text and Maps links. It uses no Gemini, Rekognition or Polly calls. It ignores receipts, old messages, unapproved senders and unsupported media. No outbound templates, campaigns or scheduled messages are implemented. [Meta service pricing](https://business.whatsapp.com/products/platform-pricing) covers user-initiated service replies within the 24-hour window. This adapter only responds to fresh messages up to five minutes old.
+
+### Option A • Lambda
+
+Create a **Standard SecureString** in Systems Manager Parameter Store in Mumbai. Use the default AWS-managed key and the **ConfigParameter** name from the stack, normally `/pune-trails-demo/config`. Fill in the values privately in the console. If the parameter already exists, merge the new object into the existing settings instead of overwriting secrets. Keep `publicAI` false.
+
+```json
+{
+  "publicAI": false,
+  "whatsappTest": {
+    "WA_TEST_MODE": "yes",
+    "WA_PHONE_NUMBER_ID": "TEST_PHONE_NUMBER_ID",
+    "WA_TEST_SENDER": "YOUR_VERIFIED_NUMBER_WITH_COUNTRY_CODE_DIGITS_ONLY",
+    "WA_APP_SECRET": "META_APP_SECRET",
+    "WA_ACCESS_TOKEN": "TEMPORARY_ACCESS_TOKEN",
+    "WA_VERIFY_TOKEN": "YOUR_RANDOM_VERIFICATION_TOKEN",
+    "WA_GRAPH_VERSION": "v25.0"
+  }
+}
+```
+
+Change the example Graph version to match the Meta dashboard as needed. For India, use `91` followed by your ten digits, with no plus sign or spaces. Allow a minute for the settings cache to refresh. Use **MetaTestCallback** as your callback URL. AWS stores a short-lived digest for duplicate prevention, a last-stop record and anonymous activity.
+
+### Option B • Laptop only
+
+Copy `.env.example` to `.env`. Set the same seven `WA_` fields in the ignored file. Keep the AI key blank. Run `npm run whatsapp:test` in one terminal. In another terminal, with [cloudflared](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) installed, run `cloudflared tunnel --url http://127.0.0.1:8787`. Use the temporary HTTPS address followed by `/whatsapp`. The tunnel makes this isolated callback public. Only expose port 8787. The main app and admin dashboard use a different port. The local context expires after 30 minutes and clears on restart.
+
+### Finish in Meta
+
+In the WhatsApp webhook configuration, enter your callback URL and the same `WA_VERIFY_TOKEN`. Select **Verify and save**, subscribe to the **messages** field and confirm the test WhatsApp account is connected to your app. See [Meta webhook verification](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint/).
+
+From the verified handset message the test number **Tell me about Sinhagad Fort**. Then send **Hotels nearby**. Expect a Maps link for hotels near the fort. A successful callback verification alone does not prove delivery. Test both directions on the handset. Check token expiry, webhook subscription, the test sender ID and the phone number if no reply arrives.
+
+## 5. End the demo
+
+Disable the webhook subscription, revoke the temporary token and stop any local tunnel. Remove the test credentials. For AWS, save any work, empty only your demo image bucket after reviewing its contents and run `sam delete --stack-name pune-trails-demo --region ap-south-1`. Review the prompts. Remove any separately created demo parameter and check remaining log groups, packaging artifacts and billing. Never delete shared resources or unrelated stacks.

@@ -4,12 +4,17 @@
   "private": true,
   "description": "Local Tourism Guide for Pune, with a web guide and a WhatsApp bridge for AWS Lambda",
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env server/local.mjs",
     "test": "node --test",
     "demo": "node --env-file-if-exists=.env scripts/demo.mjs",
     "publish:github": "node scripts/publish.mjs",
-    "package:aws": "node scripts/stage.mjs"
+    "package:aws": "node scripts/stage.mjs",
+    "whatsapp:demo": "node scripts/whatsapp.mjs --demo",
+    "whatsapp:test": "node --env-file-if-exists=.env scripts/whatsapp.mjs",
+    "aws:check": "aws freetier get-account-plan-state --region us-east-1 --output json --no-cli-pager"
   }
 }

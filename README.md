@@ -6,6 +6,10 @@
 
 A visitor asks *“Suggest places to visit in Pune this weekend.”* Pune Trails recommends stops, shows suggested visit windows and opens directions. A follow-up such as *“Hotels and restaurants nearby”* uses the last selected landmark. The same guide powers the web app and a WhatsApp webhook.
 
+## WhatsApp test number and AWS Free plan
+
+[Follow the student setup guide](docs/NO-COST.md) to verify a Free plan, test a signed webhook offline and set up a Meta test number without LeminAI. Run `npm run whatsapp:demo` for a simulation with no network requests. The direct `/whatsapp` callback supports incoming text and location with replies to one verified test sender. The separate `/api/whatsapp` adapter supports the Make workflow and optional media processing.
+
 ## Run in under a minute
 
 Use [Node.js 24 LTS](https://nodejs.org/). The local app uses built-in Node modules. There is no dependency installation, database setup or cloud account required for the catalogue demo.
@@ -26,7 +30,7 @@ Use [Node.js 24 LTS](https://nodejs.org/). The local app uses built-in Node modu
 | Itinerary | One or two days, grouped routes and copyable directions | Gemini can choose a starting attraction, then the route planner groups stops |
 | Image | Exact file matching for guide illustrations in the browser | Rekognition scene labels and optional Gemini image interpretation |
 | Audio | Browser dictation and read-aloud where supported | Gemini accepts voice notes. Polly reads English and Hindi replies. Marathi uses browser speech or text |
-| WhatsApp | Local simulation and authenticated HTTP endpoint | Connect your own WhatsApp account through Make to deliver messages |
+| WhatsApp | Local simulation and authenticated HTTP endpoint | Use a Meta test number directly or connect a WhatsApp provider through Make |
 | Dashboard | Change tips, fees, suggested times and images. View anonymous activity | Same interface via Lambda with private S3 and DynamoDB storage |
 
 The public AWS API defaults to catalogue mode for web visitors. See deployment instructions to opt into paid inference. No cloud services, provider accounts or credentials are bundled with the repository.
@@ -38,8 +42,10 @@ flowchart TD
     W["WhatsApp user"] <--> P["WhatsApp provider"]
     P <--> M["Make scenario"]
     M <-->|JSON and media| G["API Gateway HTTP API"]
+    X["Meta test number • optional direct mode"] -->|Signed callback| G
     B["Web guide and admin dashboard"] <--> G
     G <--> L["AWS Lambda • Node.js"]
+    L -->|Direct test reply| X
     L --> R["Guide rules and route planner"]
     L <-->|Selection and multimodal input| A["Google Gemini"]
     L <--> D["DynamoDB • edits, activity and context"]

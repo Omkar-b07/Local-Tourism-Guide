@@ -78,6 +78,8 @@ Outputs:
     Value: !Sub 'https://${GuideApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/'
   Webhook:
     Value: !Sub 'https://${GuideApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/api/whatsapp'
+  MetaTestCallback:
+    Value: !Sub 'https://${GuideApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/whatsapp'
   ImageBucket:
     Value: !Ref Pictures
   ConfigParameter:

@@ -1,5 +1,7 @@
 # Three-minute demonstration
 
+For the signed Meta webhook exercise and test-number instructions, see [the student setup guide](NO-COST.md).
+
 ## 0:00–0:30 • Explain the problem
 
 “A tourist has one weekend in Pune and keeps switching between travel blogs, maps and messaging apps. Pune Trails lets them ask for places, plan the visit and open routes from the same conversation.”

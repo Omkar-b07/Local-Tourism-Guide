@@ -6,6 +6,7 @@ import {RekognitionClient,DetectLabelsCommand} from '@aws-sdk/client-rekognition
 import {PollyClient,SynthesizeSpeechCommand} from '@aws-sdk/client-polly';
 import {randomUUID} from 'node:crypto';
 import {createApp} from './api.mjs';
+import {createWebhook,fromGateway} from './whatsapp.mjs';
 
 const options={maxAttempts:2};
 const db=new DynamoDBClient(options), s3=new S3Client(options), ssm=new SSMClient(options);
@@ -24,6 +25,18 @@ async function query(pk){
   return (data.Items||[]).filter(i=>!i.expiresAt||Number(i.expiresAt.N)>now()).map(i=>JSON.parse(i.data.S));
 }
 const store={
+  async reserve(id){
+    try {
+      await db.send(new PutItemCommand({TableName,
+        Item:{...key('delivery',id),expiresAt:{N:String(now()+600)}},
+        ConditionExpression:'attribute_not_exists(pk)'}));
+      return true;
+    } catch(error) {
+      if (error.name==='ConditionalCheckFailedException') return false;
+      throw error;
+    }
+  },
+  release:id=>db.send(new DeleteItemCommand({TableName,Key:key('delivery',id)})),
   async patches(){return Object.fromEntries((await query('place')).map(p=>[p.id,p]))},
   async edit(id,patch){
     const Key='images/'+id+'.jpg';
@@ -65,7 +78,7 @@ const services={
     return Buffer.from(await r.AudioStream.transformToByteArray()).toString('base64');
   }
 };
-let app,expires=0;
+let app,direct,expires=0;
 export async function handler(event){
   if(!app||Date.now()>expires){
     let settings={};
@@ -82,8 +95,14 @@ export async function handler(event){
     const publicApp=createApp(store,{adminToken:settings.adminToken},{image:services.image});
     const fullApp=createApp(store,settings,services);
     app=req=>publicProviders||req.path==='/api/whatsapp'?fullApp(req):publicApp(req);
+    direct=undefined;
+    if (settings.whatsappTest?.WA_TEST_MODE==='yes') {
+      try { direct=createWebhook(settings.whatsappTest,{storage:store}); }
+      catch { console.warn('Invalid WhatsApp test settings. Direct callback disabled.'); }
+    }
     expires=Date.now()+60000;
   }
+  if(event.rawPath==='/whatsapp')return fromGateway(event,direct);
   const response=await app({method:event.requestContext.http.method,path:event.rawPath,headers:event.headers,
     body:event.isBase64Encoded?Buffer.from(event.body||'','base64').toString():event.body||''});
   const binary=Buffer.isBuffer(response.body);

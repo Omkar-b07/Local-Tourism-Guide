@@ -16,7 +16,7 @@ const git=(...args)=>run('git',args,true);
 const gh=(...args)=>run('gh',args,true);
 const manifest=[
   'README.md','.gitignore','.env.example','package.json','template.yaml','Start-Windows.cmd','Publish-GitHub.cmd',
-  'docs/DEPLOY.md','docs/WHATSAPP.md','docs/DEMO.md','test/guide.test.mjs','docs/NO-COST.md','scripts/aws-demo.sh','test/whatsapp.test.mjs','scripts/whatsapp.mjs','server/whatsapp.mjs',
+  'docs/DEPLOY.md','docs/WHATSAPP.md','docs/DEMO.md','test/guide.test.mjs','docs/NO-COST.md','scripts/aws-demo.sh','scripts/setup-whatsapp.py','test/whatsapp.test.mjs','scripts/whatsapp.mjs','server/whatsapp.mjs',
   ...['api','ai','lambda','local','local-store'].map(n=>'server/'+n+'.mjs'),
   ...['demo','publish','stage'].map(n=>'scripts/'+n+'.mjs'),
   ...['app.mjs','icons.mjs','guide.mjs','places.mjs','index.html','style.css','mark.svg'].map(n=>'web/'+n),

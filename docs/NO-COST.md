@@ -35,9 +35,9 @@ The initial stack has public catalogue and chat routes, a private image bucket a
 ## 3. Get a Meta test number
 
 1. Open [Meta for Developers](https://developers.facebook.com/apps/). Register as a developer if prompted. Create an app with the WhatsApp use case for messaging customers. Follow the [official quickstart](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started).
-2. Open the WhatsApp API Setup screen. Select the Meta-provided **test** phone number under **From**. Add and verify your own WhatsApp number under **To**. Do not migrate your personal WhatsApp number into a business sender account.
+2. Under **Connect on WhatsApp**, open **Basic setup → Step 1. Try it out** or **API Setup**. Select the Meta-provided **test** phone number under **From**. Add and verify your own WhatsApp number under **To**. Do not migrate your personal WhatsApp number into a business sender account.
 3. Find the test **Phone Number ID** and generate a temporary access token. The **App Secret** is in the app's basic settings. Keep all secrets private. Use the Graph API version supported by your app.
-4. Generate your own webhook verification token locally with `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Treat the result as a secret. Never post credentials in chat, GitHub, slides or screenshots.
+4. The CloudShell helper below creates a separate verification token for you. For manual setup only, generate your own webhook verification token locally with `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Treat the result as a secret. Never post credentials in chat, GitHub, slides or screenshots.
 5. If a test number is unavailable or a payment method is required, stop and use the offline simulator.
 
 ## 4. Connect the test callback
@@ -46,7 +46,19 @@ Use only your own opted-in test number. The direct callback accepts text and loc
 
 ### Option A • Lambda
 
-Create a **Standard SecureString** in Systems Manager Parameter Store in Mumbai. Use the default AWS-managed key and the **ConfigParameter** name from the stack, normally `/pune-trails-demo/config`. Fill in the values privately in the console. If the parameter already exists, merge the new object into the existing settings instead of overwriting secrets. Keep `publicAI` false.
+For the deployed demo, run this in a private Mumbai CloudShell session from your existing clone. Check the script before pasting any secrets.
+
+```sh
+cd ~/Local-Tourism-Guide && git pull --ff-only && python3 scripts/setup-whatsapp.py
+```
+
+The helper checks the Free plan and stack, then prompts for the test **Phone Number ID**, verified recipient (country code and digits), Graph API version shown in the Meta request URL, App Secret and temporary access token. Type or paste one value at a time. Hidden input is intentional. Use only the Meta test number. The script creates one encrypted Standard parameter with public AI off, checks the Lambda verification challenge, then shows a private screen with the two fields to copy into Meta. No message goes to a phone during the check. Press Enter again to hide the fields. Rerun the command to recheck an existing setup. The helper never overwrites a parameter.
+
+**Manual setup or renewal**
+
+For an expired access token, edit only `whatsappTest.WA_ACCESS_TOKEN` in the existing encrypted parameter using the private AWS console. Preserve the rest of the JSON. Refresh any other incorrect settings there as needed. Do not paste secret values in shell commands.
+
+For manual first-time setup, create a **Standard SecureString** in Systems Manager Parameter Store in Mumbai. Use the default AWS-managed key and the **ConfigParameter** name from the stack, normally `/pune-trails-demo/config`. Fill in the values privately in the console. If the parameter already exists, merge the new object into the existing settings instead of overwriting secrets. Keep `publicAI` false.
 
 ```json
 {
@@ -71,9 +83,11 @@ Copy `.env.example` to `.env`. Set the same seven `WA_` fields in the ignored fi
 
 ### Finish in Meta
 
-In the WhatsApp webhook configuration, enter your callback URL and the same `WA_VERIFY_TOKEN`. Select **Verify and save**, subscribe to the **messages** field and confirm the test WhatsApp account is connected to your app. See [Meta webhook verification](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint/).
+Under **Basic setup → Step 2. Production setup → Configure Webhooks** (or **WhatsApp → Configuration**), enter your callback URL and the same `WA_VERIFY_TOKEN`. Select **Verify and save**, subscribe to the **messages** field and confirm the test WhatsApp account is connected to your app. See [Meta webhook verification](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint/).
 
-From the verified handset message the test number **Tell me about Sinhagad Fort**. Then send **Hotels nearby**. Expect a Maps link for hotels near the fort. A successful callback verification alone does not prove delivery. Test both directions on the handset. Check token expiry, webhook subscription, the test sender ID and the phone number if no reply arrives.
+Check the warning on your Meta dashboard. If the unpublished app is restricted to dashboard test webhooks, use the **messages** field’s test action. Sample events with a different sender or test number ID are acknowledged without a reply. An outbound test template, callback verification and dashboard tests each demonstrate a separate step. The offline demo shows a signed two-turn conversation. Keep the app unpublished for this exercise.
+
+Only if Meta permits inbound test-number events, use the verified handset to message the test number **Tell me about Sinhagad Fort**. Then send **Hotels nearby**. Expect a Maps link for hotels near the fort. A successful callback verification alone does not prove delivery. Test both directions on the handset. Check token expiry, webhook subscription, the test sender ID and the phone number if no reply arrives.
 
 ## 5. End the demo
 

@@ -1,0 +1,25 @@
+const paths = {
+  heart:'M12 21 3.5 12.5C-2 6 6-1 12 5.4 18-1 26 6 20.5 12.5Z',
+  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16.5 7.5l-3 6-6 3 3-6z',
+  plan:'M3 5h18v16H3zM7.5 2v6m9-6v6M3 10h18M7 15h3m4 0h3',
+  globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+  down:'m6 9 6 6 6-6',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  send:'M21 3 3 10l8 3 3 8zM11 13 21 3',
+  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3',
+  camera:'M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  near:'M12 2v4m0 12v4M2 12h4m12 0h4m-2 0a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  food:'M4 3v6q3 5 6 0V3M7 3v18M19 21V3q-5 3-4 11h4',
+  heritage:'M2 9 12 3l10 6zM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20',
+  leaf:'M5 18C-2 4 15 7 21 2c0 15-6 21-16 16ZM2 22l13-12',
+  spark:'m9 3 2.4 6.6L18 12l-6.6 2.4L9 21l-2.4-6.6L1 12l5.6-2.4zM19 2v5m-2.5-2.5h5M19 17v4m-2-2h4',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  x:'M6 6l12 12M6 18 18 6',search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
+  audio:'M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 5q6 7 0 14',
+  bed:'M3 5v15m0-4h18v4M3 13h18v3M6 10h3V8H6zM12 13V8h6q3 0 3 3v2',
+  route:'M8 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M16 6H7a3 3 0 0 0 0 6h10a3 3 0 0 1 0 6H8',
+  copy:'M9 9h12v12H9zM5 15H3V3h12v2',
+  temple:'M3 21h18M6 21v-9h12v9M5 12l7-8 7 8M12 4V2l4 1-4 1M10 21v-5h4v5',
+  time:'M2 17h20M4 21h16M7 17a5 5 0 0 1 10 0M12 4v4M4 8l2 2m14-2-2 2'
+};
+export const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.compass}"/></svg>`;

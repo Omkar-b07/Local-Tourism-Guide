@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="server">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pune Trails · Local Tourism Guide</title>
+<meta name="theme-color" content="#104f46">
+<meta name="description" content="Explore Pune, ask for local recommendations and plan a day or weekend around the city.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a href="#explore" class="brand"><img src="mark.svg" alt="" width="40" height="44">Pune Trails</a>
+  <nav aria-label="Travel">
+    <a href="#explore" data-tab="explore"><i data-i="compass"></i><span>Explore</span></a>
+    <a href="#plan" data-tab="plan"><i data-i="plan"></i><span>Trip planner</span></a>
+    <a href="#saved" data-tab="saved"><i data-i="heart"></i><span>Saved</span><b id="count"></b></a>
+  </nav>
+  <div class="tools">
+    <label class="lang"><i data-i="globe"></i>
+      <select id="lang" aria-label="Guide language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+      <i data-i="down"></i>
+    </label>
+    <a class="iconbtn" href="#admin" aria-label="Admin dashboard" title="Admin dashboard"><i data-i="grid"></i></a>
+  </div>
+</div></header>
+<main class="wrap">
+  <section id="hero">
+    <div class="heroInner">
+      <div class="eyebrow"><i data-i="pin"></i><span>Pune, Maharashtra</span></div>
+      <h1 id="title">Discover <em>Pune.</em></h1>
+      <p id="subtitle">Your local guide to places, food and day trips.</p>
+      <form id="ask">
+        <button type="button" id="photo" title="Identify a place" aria-label="Identify a place"><i data-i="camera"></i></button>
+        <input aria-label="Ask the guide" id="question" type="text" maxlength="600" autocomplete="off" placeholder="Ask me anything about Pune…">
+        <button type="button" id="mic" title="Voice input" aria-label="Voice input"><i data-i="mic"></i></button>
+        <button class="send" aria-label="Ask guide" title="Ask guide"><i data-i="send"></i></button>
+      </form>
+      <div id="quick"></div>
+    </div>
+  </section>
+  <div id="reply" hidden aria-live="polite"></div>
+  <section id="content"></section>
+</main>
+<footer class="wrap"><span>Pune Trails &nbsp; / &nbsp; Local Tourism Guide</span><button id="about">About this guide</button></footer>
+<dialog id="modal" aria-label="Guide details"></dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>

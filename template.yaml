@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Pune Trails - Local Tourism Guide
+Resources:
+  GuideApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 30
+        ThrottlingRateLimit: 10
+  Data:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+  Pictures:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+  GuideFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: runtime/
+      Handler: server/lambda.handler
+      Runtime: nodejs24.x
+      MemorySize: 512
+      Timeout: 28
+      Environment:
+        Variables:
+          TABLE: !Ref Data
+          BUCKET: !Ref Pictures
+          CONFIG_NAME: !Sub '/${AWS::StackName}/config'
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:Query]
+              Resource: !GetAtt Data.Arn
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+              Resource: !Sub '${Pictures.Arn}/images/*'
+            - Effect: Allow
+              Action: s3:ListBucket
+              Resource: !GetAtt Pictures.Arn
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${AWS::StackName}/config'
+            - Effect: Allow
+              Action: [polly:SynthesizeSpeech, rekognition:DetectLabels]
+              Resource: '*'
+      Events:
+        Root:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref GuideApi
+            Path: /
+            Method: GET
+            PayloadFormatVersion: '2.0'
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref GuideApi
+            Path: /{proxy+}
+            Method: ANY
+            PayloadFormatVersion: '2.0'
+Outputs:
+  Website:
+    Value: !Sub 'https://${GuideApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/'
+  Webhook:
+    Value: !Sub 'https://${GuideApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/api/whatsapp'
+  ImageBucket:
+    Value: !Ref Pictures
+  ConfigParameter:
+    Value: !Sub '/${AWS::StackName}/config'

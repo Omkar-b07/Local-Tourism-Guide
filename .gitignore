@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.data/
+.aws-sam/
+samconfig.toml
+runtime/
+*.pem
+*.log
+.vscode/
+.idea/
+.DS_Store
+*.zip
+coverage/
+.scratch/
+secrets.json

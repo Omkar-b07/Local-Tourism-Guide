@@ -1,0 +1,15 @@
+{
+  "name": "pune-trails-local-tourism-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Tourism Guide for Pune, with a web guide and a WhatsApp bridge for AWS Lambda",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/local.mjs",
+    "test": "node --test",
+    "demo": "node --env-file-if-exists=.env scripts/demo.mjs",
+    "publish:github": "node scripts/publish.mjs",
+    "package:aws": "node scripts/stage.mjs"
+  }
+}

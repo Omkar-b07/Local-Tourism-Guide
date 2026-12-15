@@ -89,6 +89,32 @@ Check the warning on your Meta dashboard. If the unpublished app is restricted t
 
 Only if Meta permits inbound test-number events, use the verified handset to message the test number **Tell me about Sinhagad Fort**. Then send **Hotels nearby**. Expect a Maps link for hotels near the fort. A successful callback verification alone does not prove delivery. Test both directions on the handset. Check token expiry, webhook subscription, the test sender ID and the phone number if no reply arrives.
 
+### If the dashboard succeeds but your phone gets no reply
+
+First check that **messages** shows **Subscribed**. The dashboard can send a sample event even if real incoming traffic is restricted. Keep the app unpublished and do not register a business number or add payment details for this check.
+
+In your private Mumbai CloudShell terminal, from the existing clone, run the following command.
+
+```sh
+cd ~/Local-Tourism-Guide && git pull --ff-only && python3 scripts/setup-whatsapp.py --check
+```
+
+The check verifies the Free plan, uses read-only AWS calls and makes no changes to existing settings. Normal AWS usage can consume credits. Enter your verified personal number with country code, then the **test Phone Number ID** displayed by Meta. The optional WhatsApp Business Account ID enables read-only [phone number](https://developers.facebook.com/docs/graph-api/reference/whats-app-business-account/phone_numbers/) and [subscription](https://developers.facebook.com/docs/graph-api/reference/whats-app-business-account/subscribed_apps) checks with Meta using the saved token. If prompted, use the app ID to check which app is subscribed. Press Enter to skip optional IDs. Keep credentials private.
+
+Close other tabs using the demo, wait for the prompt, then send **Tell me about Sinhagad Fort** from your verified handset to the Meta test chat. Press Enter in CloudShell. The helper sends no WhatsApp messages itself. The bot can respond if Meta forwards your message. The check reads only the conversation expiry time from DynamoDB. It uses a separate HTTPS callback challenge and checks Lambda invocation logs if the time did not advance.
+
+| Result | What to do |
+| --- | --- |
+| `SENDER_MISMATCH` or `PHONE_ID_MISMATCH` | Compare the Step 1 numbers with the corresponding saved values. The sender is your verified personal number. The Phone Number ID belongs to Meta’s test number. |
+| `TOKEN_REJECTED` | Renew the temporary access token as described above. |
+| `ACCOUNT_MISMATCH`, `NO_SUBSCRIBED_APP` or `APP_NOT_LISTED` | Check that the selected test account and the Pune Trails app are linked. |
+| `NO_RUN_SEEN` | The later callback reached Lambda, but no invocation was seen during the phone test. Check Meta’s delivery restrictions and subscriptions. Logs can be delayed. |
+| `AWS_ACTIVITY` | The same function also serves the site. An invocation alone cannot establish that Meta sent a message. |
+| `REPLY_ACCEPTED` | The last-place timestamp advanced after Meta accepted a reply. Confirm delivery on the handset. |
+| `INCONCLUSIVE` or `CALLBACK_FAILED` | Check AWS access, log delivery and webhook configuration. Retry later if needed. |
+
+For an offline presentation use `npm run whatsapp:demo` and describe it as a simulation. Run the offline diagnostic tests with `python3 test/test_whatsapp_check.py`.
+
 ## 5. End the demo
 
 Disable the webhook subscription, revoke the temporary token and stop any local tunnel. Remove the test credentials. For AWS, save any work, empty only your demo image bucket after reviewing its contents and run `sam delete --stack-name pune-trails-demo --region ap-south-1`. Review the prompts. Remove any separately created demo parameter and check remaining log groups, packaging artifacts and billing. Never delete shared resources or unrelated stacks.
